@@ -89,11 +89,20 @@ To avoid confusion, it is useful to keep in mind that the above refers to the in
 
 **Does CUPED apply to all metrics?**
 Our CUPED implementation works to improve the precision for standard, ratio, and funnel metrics. Percentile metrics are excluded from CUPED adjustment in Eppo, but CUPED for percentile metrics is supported in [Datadog Experiments](https://docs.datadoghq.com/experiments/statistics/cuped/).
+
+CUPED fits a regression for each metric in the experiment, and metrics can play two roles in those regressions:
+
+- **Covariates** are the predictor variables: pre-experiment metric totals and assignment properties. They help predict experiment outcomes and reduce variance.
+- **Outcome metrics** are the experiment metrics whose lift estimates CUPED adjusts.
+
 However, not every metric is used as covariate, the pre-experiment totals used as input to CUPED:
 - Retention or conversion metrics, and more generally metrics filtered by timeframes are not selected as covariates;
 - Neither are metrics with subject filters, notably time-based metrics that users “age into”;
 - Nor are Threshold metrics.
 We might also exclude metrics based on definitions with large data volume, to avoid querying your data warehouse beyond reason.
+
+When we say a metric is “not selected as a covariate”, we mean it is not used as a predictor in the regressions for other metrics. That is separate from whether CUPED adjusts that metric's own results.
+
 The only requirement for CUPED is that the experiment has eligible metrics and/or assignment properties configured (see previous question). If so, CUPED is applied across all metrics (even those that are not eligible as input to CUPED).
 
 **Why do the point estimates between CUPED and non-CUPED look different?**
