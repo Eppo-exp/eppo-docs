@@ -65,8 +65,8 @@ Numerators and denominators follow a similar schema, with some fields only being
 | `aggregation_timeframe_start_value` <br></br> (optional) | Timeframe units since assignment after which events are included. <br></br><br></br>**Constraint**: Cannot be used with `conversion` operations. Requires `aggregation_timeframe_unit` to be specified. | 2 |
 | `aggregation_timeframe_end_value` <br></br> (optional) | Timeframe units since assignment after which events are excluded. <br></br><br></br>**Constraint**: Cannot be used with `conversion` operations. Requires `aggregation_timeframe_unit` to be specified. | 7 |
 | `aggregation_timeframe_unit` <br></br> (optional) | The time unit to use: `minutes`, `hours`, `days`, `weeks`, or `calendar_days`. <br></br><br></br>**Constraint**: Required when any timeframe parameters are used. | `days` |
-| `winsorization_lower_percentile` <br></br> (optional) | Percentile at which to clip aggregated metrics. <br></br><br></br>**Constraint**: Only supported for `sum`, `count`, `last_value`, and `first_value` operations. | 0.001 |
-| `winsorization_upper_percentile` <br></br> (optional) | Percentile at which to clip aggregated metrics. <br></br><br></br>**Constraint**: Only supported for `sum`, `count`, `last_value`, and `first_value` operations. | 0.999 |
+| `winsorization_lower_percentile` <br></br> (optional) | Percentile at which to clip aggregated metrics. <br></br><br></br>**Constraint**: Only supported for `sum`, `count`, `count_distinct`, `last_value`, and `first_value` operations. | 0.001 |
+| `winsorization_upper_percentile` <br></br> (optional) | Percentile at which to clip aggregated metrics. <br></br><br></br>**Constraint**: Only supported for `sum`, `count`, `count_distinct`, `last_value`, and `first_value` operations. | 0.999 |
 | `winsor_lower_fixed_value` <br></br> (optional) | A fixed value at which to clip aggregated metrics on the lower end, used instead of `winsorization_lower_percentile`. | 0 |
 | `winsor_upper_fixed_value` <br></br> (optional) | A fixed value at which to clip aggregated metrics on the upper end, used instead of `winsorization_upper_percentile`. | 1000 |
 | `enable_aging_subject_filter` <br></br> (optional) | If `true`, subjects (entities) are excluded from the metric until they have been enrolled long enough to complete the metric's observation window. Useful for metrics, such as those with a timeframe, that are only meaningful after a minimum period has elapsed. | `true` or `false` |
@@ -108,19 +108,19 @@ When defining certified metrics, there are several important constraints to be a
 
 Winsorization parameters (`winsorization_lower_percentile` and `winsorization_upper_percentile`) can **only** be used with the following aggregation operations:
 - `sum`
-- `count` 
+- `count`
+- `count_distinct`
 - `last_value`
 - `first_value`
 
 **Cannot be used with:**
-- `count_distinct`
 - `distinct_entity`
 - `threshold`
 - `retention` 
 - `conversion`
 
 :::warning
-Attempting to use winsorization with unsupported operations like `count_distinct` or `threshold` will result in a validation error.
+Attempting to use winsorization with unsupported operations like `threshold` or `conversion` will result in a validation error.
 :::
 
 ### Advanced Aggregation Parameter Constraints
@@ -173,12 +173,18 @@ For ratio metrics, denominator aggregations are limited to:
 
 Here are some examples of **invalid** configurations that will trigger validation errors:
 
-#### ❌ Invalid: Winsorization with count_distinct
+#### ❌ Invalid: Winsorization with threshold
 ```yaml
 numerator:
-  fact_name: User ID
-  operation: count_distinct
-  winsorization_lower_percentile: 0.01  # ERROR: Cannot winsorize count_distinct
+  fact_name: Revenue
+  operation: threshold
+  threshold_metric_settings:
+    comparison_operator: gt
+    aggregation_type: sum
+    breach_value: 100
+    timeframe_unit: days
+    timeframe_value: 7
+  winsorization_lower_percentile: 0.01  # ERROR: Cannot winsorize threshold metrics
 ```
 
 #### ❌ Invalid: Threshold without threshold_metric_settings
