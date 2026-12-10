@@ -178,6 +178,12 @@ Here are some examples of **invalid** configurations that will trigger validatio
 numerator:
   fact_name: Revenue
   operation: threshold
+  threshold_metric_settings:
+    comparison_operator: gt
+    aggregation_type: sum
+    breach_value: 100
+    timeframe_unit: days
+    timeframe_value: 7
   winsorization_lower_percentile: 0.01  # ERROR: Cannot winsorize threshold metrics
 ```
 
